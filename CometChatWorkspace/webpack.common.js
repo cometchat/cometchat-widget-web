@@ -5,6 +5,12 @@ const CopyPlugin = require("copy-webpack-plugin");
 
 const BUILD_CONSTANTS = require("./CONSTS");
 
+// Icons the UI Kit loads both as a CSS `background` (no CORS) and as a CSS `mask`
+// (CORS). Safari keeps one cached copy per URL, so the copy saved by a background
+// load has no CORS headers and the next mask load of the same URL fails, leaving
+// the icon blank. Inlining them as data: URLs means they are never fetched.
+const INLINE_ICONS = /[\\/](delete|close|chats)\.svg$/i;
+
 let publicPath;
 let bundleOutputDir = "../v3";
 
@@ -95,7 +101,12 @@ module.exports = {
 				use: ["css-loader", "sass-loader"],
 			},
 			{
+				test: INLINE_ICONS,
+				type: "asset/inline",
+			},
+			{
 				test: /\.(png|jpe?g|gif|svg|wav|mp3)$/i,
+				exclude: INLINE_ICONS,
 				use: [
 					{
 						loader: "file-loader",
